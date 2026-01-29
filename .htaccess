@@ -1,0 +1,43 @@
+RewriteEngine On
+
+# Forcer HTTPS en production (recommandé pour les paiements)
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP_HOST} !^localhost
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Empêcher l'accès aux fichiers sensibles
+<FilesMatch "^\.env$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "\.(log|json)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Empêcher l'accès au dossier storage et config
+RewriteRule ^storage/ - [F,L]
+RewriteRule ^config/ - [F,L]
+RewriteRule ^src/ - [F,L]
+
+# Autoriser les fichiers statiques
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule \.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ - [L]
+
+# Router les requêtes API vers le handler
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/payment(.*)$ api/payment/index.php [QSA,L]
+
+# Router toutes les autres requêtes vers public/index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ public/index.php [QSA,L]
+
+# Configuration PHP pour AlwaysData
+<IfModule mod_php.c>
+    php_value display_errors 0
+    php_value log_errors 1
+    php_value error_log storage/logs/php_errors.log
+</IfModule>

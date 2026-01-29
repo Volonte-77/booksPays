@@ -1,0 +1,29 @@
+# Dépendances
+composer.json
+composer.lock
+vendor/
+node_modules/
+
+# Environnement (NE PAS COMMITER LES CLÉS API!)
+.env
+
+# Système
+.DS_Store
+Thumbs.db
+*.log
+
+# Logs et stockage
+storage/logs/*
+storage/orders.json
+!storage/logs/.gitkeep
+!storage/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Fichiers temporaires
+*.tmp
+*.bak
